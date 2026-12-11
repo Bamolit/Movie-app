@@ -6,7 +6,9 @@ export type Hall = {
   vipRows: string[];
 };
 
-export const HALLS = {
+export type HallId = "A" | "B" | "C" | "D" | "E";
+
+export const HALLS: Record<HallId, Hall> = {
   A: {
     rows: 8,
     columns: 12,
@@ -42,9 +44,7 @@ export const HALLS = {
     removed: [],
     vipRows: ["F", "G"],
   },
-} satisfies Record<string, Hall>;
-
-export type HallId = keyof typeof HALLS;
+};
 
 export const hallIds = Object.keys(HALLS) as HallId[];
 

@@ -1,6 +1,7 @@
 import { Minus, Star, ArrowRight, Armchair, CalendarDays } from "lucide-react";
 import { Button } from "../ui/button";
 import { getGenreNames } from "@/constants/genres";
+import Link from "next/link";
 
 type PosterProps = {
   movies: Movie;
@@ -32,11 +33,14 @@ export const Poster = ({ movies }: PosterProps) => {
       </div>
 
       <div className="flex flex-row items-center gap-2 sm:gap-3 mt-6 lg:mt-8">
-        <Button className="h-11 sm:h-12 bg-red-900 px-3 sm:px-6 text-xs sm:text-sm cursor-pointer hover:bg-red-950 flex text-white items-center justify-center gap-1.5 sm:gap-2">
+        <Link
+          href={`/movie/${movies.id}`}
+          className="h-11 sm:h-12 bg-red-900 px-3 sm:px-6 text-xs sm:text-sm cursor-pointer hover:bg-red-950 flex text-white items-center justify-center gap-1.5 sm:gap-2 rounded-xl"
+        >
           <Armchair className="w-4 h-4 shrink-0" />
           <span className="whitespace-nowrap">Get tickets</span>
           <ArrowRight className="w-4 h-4 shrink-0" />
-        </Button>
+        </Link>
 
         <Button className="text-white h-11 sm:h-12 border border-white/20 bg-white/5 px-3 sm:px-4 text-xs sm:text-sm hover:bg-white/10 hover:text-white flex items-center justify-center gap-1.5 sm:gap-2">
           <CalendarDays className="w-4 h-4 shrink-0" />
