@@ -160,7 +160,7 @@ export const Payment = ({ date, time, seat, hall, movieId, movieTitle, posterPat
             }
           />
           <PopoverContent className="w-lg min-h-135 flex flex-col gap-3 p-4">
-            <div className="text-2xl font-semibold">You&apos;re almost there</div>
+            <div className="text-2xl font-semibold">You're almost there</div>
             <div className="text-sm text-[#737373]">Add your details to reserve these seats. No payment is collected in this learning app.</div>
 
             <div className="w-full border rounded-xl p-3">

@@ -4,7 +4,8 @@ import { ArrowDown, Tv } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { QRCodeSVG } from "qrcode.react";
 import Image from "next/image";
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
+import { toPng } from "html-to-image";
 
 const subscribeToOrigin = () => () => {};
 const getOrigin = () => window.location.origin;
@@ -25,12 +26,48 @@ export interface TicketBooking {
   status?: string;
   createdAt?: string;
 }
-
 export function TicketView({ ticket, error }: { ticket: TicketBooking | null; error?: string }) {
   const origin = useSyncExternalStore(subscribeToOrigin, getOrigin, getServerOrigin);
   const posterUrl = ticket?.movieImage ? `https://image.tmdb.org/t/p/w500${ticket.movieImage}` : undefined;
 
   const formattedDate = ticket && typeof ticket.date === "string" ? format(parseISO(ticket.date), "EEE, MMM d, yyyy") : "Not selected";
+
+  const [downloading, setDownloading] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const download = async () => {
+    if (!ticket) return;
+    const node = document.getElementById(`ticket-${ticket.ticketId}`);
+    if (!node) return;
+
+    setDownloading(true);
+    try {
+      const dataUrl = await toPng(node, { pixelRatio: 2, cacheBust: true });
+      const link = document.createElement("a");
+      link.href = dataUrl;
+      link.download = `box-office-ticket-${ticket.ticketId}.png`;
+      link.click();
+    } finally {
+      setDownloading(false);
+    }
+  };
+
+  const share = async () => {
+    if (!ticket) return;
+    const url = `${window.location.origin}/ticket/${ticket.ticketId}`;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: `${ticket.Title} ticket`, url });
+      } catch {
+        return;
+      }
+    } else {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    }
+  };
 
   return (
     <div className="w-full flex justify-center mb-20 items-center">
@@ -40,7 +77,7 @@ export function TicketView({ ticket, error }: { ticket: TicketBooking | null; er
         {error && <div className="mt-5 text-red-500">{error}</div>}
 
         {ticket && (
-          <div className="mt-5 border rounded-[18px] flex flex-col gap-3 w-full">
+          <div id={ticket ? `ticket-${ticket.ticketId}` : undefined} className="mt-5 border rounded-[18px] flex flex-col gap-3 w-full">
             <div className="border rounded-t-[18px] h-9 dark:bg-white bg-black flex dark:text-[#171717] px-3 text-white text-[14px] items-center justify-between">
               <div className="flex items-center gap-1 font-semibold">
                 <Tv className="w-3" />
@@ -86,7 +123,7 @@ export function TicketView({ ticket, error }: { ticket: TicketBooking | null; er
                 <div className="text-[12px] text-[#A1A1A1]">SAMPLE_TICKET_PREVIEW1</div>
               </div>
               <div className="flex flex-col justify-center items-center w-full">
-                {origin && <QRCodeSVG className="flex justify-center items-center w-fit p-1 bg-white" value={`${origin}/ticket/${ticket.ticketId}`} />}
+                {origin && <QRCodeSVG className="flex justify-center items-center w-fit p-1 bg-white" value={`${origin}/ticket/${ticket.ticketId}?qr=1`} />}
                 <div className="text-[12px] font-semibold">Scan at the entrance</div>
               </div>
             </div>
@@ -95,14 +132,14 @@ export function TicketView({ ticket, error }: { ticket: TicketBooking | null; er
         <div className="text-[14px] font-semibold mt-4">Save your ticket before you leave.</div>
         <div className="text-[14px] text-[#A1A1A1] mt-1 ">Download it or take a screenshot with the QR code visible.</div>
         <div className="flex gap-2 mt-4">
-          <button type="button" className="flex h-12 w-62 rounded-[7px] items-center justify-center bg-black dark:bg-white text-white dark:text-black ">
-            <ArrowDown className="w-5" /> Download ticket
+          <button type="button" onClick={download} disabled={downloading} className="flex h-12 w-62 rounded-[7px] items-center justify-center bg-black dark:bg-white text-white dark:text-black disabled:opacity-60">
+            <ArrowDown className="w-5" /> {downloading ? "Saving..." : "Download ticket"}
           </button>
-          <button type="button" className="w-24 h-12 rounded-[7px] items-center justify-center border border-[border-input] ">
-            Share
+          <button type="button" onClick={share} className="w-24 h-12 rounded-[7px] items-center justify-center border border-[border-input]">
+            {copied ? "Copied" : "Share"}
           </button>
         </div>
-      </div>
+      </div>  
     </div>
   );
 }
