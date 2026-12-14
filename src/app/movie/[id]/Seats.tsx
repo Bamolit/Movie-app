@@ -3,15 +3,24 @@
 import { HALLS, type HallId } from "@/constants/halls";
 import { Button } from "@base-ui/react";
 import { set } from "date-fns";
+import { useEffect, useRef } from "react";
 import { disable as Disable } from "./disable";
 
 type SeatsProps = {
-  movie: { hall: string };
+  movie: { id?: string | number; title?: string; Title?: string; hall: string };
   date: number | null;
   time: string;
   seat: string[];
   handleSeat: (value: string[]) => void;
 };
+
+const MAX_SEATS = 8;
+
+function getSeatStorageKey(movie: SeatsProps["movie"], date: number | null, time: string): string | null {
+  if (date === null || !time) return null;
+  const movieKey = movie.id ?? movie.Title ?? movie.title ?? "movie";
+  return `selected-seats:${movieKey}:${movie.hall}:day-${date}:${time}`;
+}
 
 function isTimeSlotPast(dayIndex: number | null, slot: string, now: Date): boolean {
   if (dayIndex === null || dayIndex < 0 || !slot) return true;
@@ -34,6 +43,49 @@ function isTimeSlotPast(dayIndex: number | null, slot: string, now: Date): boole
 
 export const Seats = ({ movie, date, time, seat, handleSeat }: SeatsProps) => {
   const hall = HALLS[movie.hall as HallId];
+  const storageKey = getSeatStorageKey(movie, date, time);
+  const lastRestoredKeyRef = useRef<string | null>(null);
+
+  // Өдөр, цаг эсвэл кино өөрчлөгдөхөд хадгалсан суудлыг сэргээнэ
+  useEffect(() => {
+    if (!storageKey || typeof window === "undefined") return;
+    if (lastRestoredKeyRef.current === storageKey) return;
+
+    lastRestoredKeyRef.current = storageKey;
+
+    try {
+      const saved = window.localStorage.getItem(storageKey);
+      if (!saved) {
+        handleSeat([]);
+        return;
+      }
+
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed)) {
+        const validSeats = parsed.filter((item): item is string => typeof item === "string").slice(0, MAX_SEATS);
+        handleSeat(validSeats);
+      }
+    } catch (error) {
+      console.error("Failed to load saved seats:", error);
+    }
+  }, [storageKey, handleSeat]);
+
+  // Сонгогдсон суудлыг localStorage-д хадгална
+  useEffect(() => {
+    if (!storageKey || typeof window === "undefined") return;
+    if (lastRestoredKeyRef.current !== storageKey) return;
+
+    try {
+      if (seat.length > 0) {
+        window.localStorage.setItem(storageKey, JSON.stringify(seat.slice(0, MAX_SEATS)));
+      } else {
+        window.localStorage.removeItem(storageKey);
+      }
+    } catch (error) {
+      console.error("Failed to save selected seats:", error);
+    }
+  }, [seat, storageKey]);
+
   if (!hall) return null;
 
   const isPast = isTimeSlotPast(date, time, new Date());
@@ -43,7 +95,7 @@ export const Seats = ({ movie, date, time, seat, handleSeat }: SeatsProps) => {
 
   const toggleSeat = (seatId: string) => {
     const nextSeats = seat.includes(seatId) ? seat.filter((id) => id !== seatId) : [...seat, seatId];
-    handleSeat(nextSeats.slice(0, 8));
+    handleSeat(nextSeats.slice(0, MAX_SEATS));
   };
 
   return (
