@@ -26,14 +26,33 @@ export interface TicketBooking {
   status?: string;
   createdAt?: string;
 }
+
 export function TicketView({ ticket, error }: { ticket: TicketBooking | null; error?: string }) {
   const origin = useSyncExternalStore(subscribeToOrigin, getOrigin, getServerOrigin);
   const posterUrl = ticket?.movieImage ? `https://image.tmdb.org/t/p/w500${ticket.movieImage}` : undefined;
 
-  const formattedDate = ticket && typeof ticket.date === "string" ? format(parseISO(ticket.date), "EEE, MMM d, yyyy") : "Not selected";
+  const formattedDate = ticket && typeof ticket.date === "string" ? format(parseISO(ticket.date), "EEEE, MMMM d, yyyy") : "Not selected";
 
   const [downloading, setDownloading] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  const isStaffScan = typeof window !== "undefined" && (new URLSearchParams(window.location.search).get("qr") === "1" || new URLSearchParams(window.location.search).get("staff") === "1");
+
+  const [staffPin, setStaffPin] = useState("");
+  const [checkedIn, setCheckedIn] = useState(false);
+  const [pinError, setPinError] = useState("");
+
+  const handleCheckInSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (checkedIn) return;
+
+    if (staffPin.trim() === "1234") {
+      setCheckedIn(true);
+      setPinError("");
+    } else {
+      setPinError("WRONG PIN");
+    }
+  };
 
   const download = async () => {
     if (!ticket) return;
@@ -72,42 +91,43 @@ export function TicketView({ ticket, error }: { ticket: TicketBooking | null; er
   return (
     <div className="w-full flex justify-center mb-20 items-center">
       <div className="flex flex-col w-88">
-        <div className="text-[20px] font-semibold">Booking confirmed</div>
+        <div className="text-[20px] font-semibold">{isStaffScan ? "Ticket check-in" : "Booking confirmed"}</div>
 
         {error && <div className="mt-5 text-red-500">{error}</div>}
 
         {ticket && (
-          <div id={ticket ? `ticket-${ticket.ticketId}` : undefined} className="mt-5 border rounded-[18px] flex flex-col gap-3 w-full">
-            <div className="border rounded-t-[18px] h-9 dark:bg-white bg-black flex dark:text-[#171717] px-3 text-white text-[14px] items-center justify-between">
-              <div className="flex items-center gap-1 font-semibold">
-                <Tv className="w-3" />
+          <div id={`ticket-${ticket.ticketId}`} className="mt-5 border border-[#262626] rounded-[18px] flex flex-col gap-3 w-full bg-[#111111] text-white overflow-hidden">
+            <div className="border-b border-[#262626] h-9 bg-[#e5e5e5] flex text-[#171717] px-3 text-[14px] items-center justify-between">
+              <div className="flex items-center gap-1.5 font-semibold">
+                <Tv className="w-3.5 h-3.5" />
                 Box Office
               </div>
-              <div>ADMIT {ticket.seat.length}</div>
+              <div className="tracking-wider text-[12px] font-medium">ADMIT {ticket.seat.length}</div>
             </div>
 
             <div className="p-5 flex flex-col gap-3">
-              <div className="flex flex-row gap-3">
-                {posterUrl && <Image src={posterUrl} alt={ticket.Title} width={112} height={168} className="h-42 w-28 shrink-0 rounded-lg object-cover" />}
-                <div>
-                  <div className="text-[24px] font-bold">{ticket.Title}</div>
-                  <div className="text-sm text-[#A1A1A1]">{formattedDate}</div>
+              <div className="flex flex-row gap-3 items-start">
+                {posterUrl && <Image src={posterUrl} alt={ticket.Title} width={112} height={168} className="h-36 w-24 shrink-0 rounded-lg object-cover" />}
+                <div className="min-w-0">
+                  <div className="text-[22px] leading-tight font-bold">{ticket.Title}</div>
+                  <div className="text-sm text-[#A1A1A1] mt-1">{formattedDate}</div>
                 </div>
               </div>
-              <div className="flex flex-row gap-10 text-[12px] text-[#A1A1A1] ">
-                <div className=" flex flex-col">
+
+              <div className="flex flex-row gap-8 text-[12px] text-[#A1A1A1] pt-2 border-t border-[#222222]">
+                <div className="flex flex-col gap-0.5">
                   <div>Showtime</div>
-                  <div className="font-semibold text-[18px] text-black dark:text-white ">{ticket.time}</div>
+                  <div className="font-semibold text-[18px] text-white">{ticket.time}</div>
                 </div>
-                <div className=" flex flex-col">
+                <div className="flex flex-col gap-0.5">
                   <div>Hall</div>
-                  <div className="font-semibold text-[18px] text-black dark:text-white ">{ticket.movieHall}</div>
+                  <div className="font-semibold text-[18px] text-white">{ticket.movieHall}</div>
                 </div>
-                <div className={`  flex flex-col gap-0.75  mb-3.5`}>
-                  <div>Seat</div>
-                  <div className=" flex w-33 flex-wrap  gap-2">
+                <div className="flex flex-col gap-1">
+                  <div>Seats</div>
+                  <div className="flex flex-wrap gap-1.5">
                     {ticket.seat.map((a) => (
-                      <span key={a} className="border border-[#525252] px-1 text-black dark:text-white rounded text-[14px]">
+                      <span key={a} className="border border-[#404040] bg-[#1a1a1a] px-2 py-0.5 text-white rounded text-[13px] font-medium">
                         {a}
                       </span>
                     ))}
@@ -115,31 +135,91 @@ export function TicketView({ ticket, error }: { ticket: TicketBooking | null; er
                 </div>
               </div>
 
-              <div className="w-88 -m-5 p-4 py-1 mb-1 bg-[#26262680] ">
+              <div className="mt-1 pt-3 border-t border-[#222222] flex flex-col gap-0.5">
                 <div className="text-[12px] text-[#A1A1A1]">Ticket holder</div>
-                <div className="text-[16px] font-semibold">{ticket.name}</div>
-                <div className="text-[16px] font-semibold ">{ticket.phoneNumber.slice(0, 6).replace(/./g, "*").concat(ticket.phoneNumber.slice(6))}</div>
-                <div className="text-[16px] font-semibold">Total ₮ {ticket.total}</div>
-                <div className="text-[12px] text-[#A1A1A1]">SAMPLE_TICKET_PREVIEW1</div>
+                <div className="text-[16px] font-semibold text-white">{ticket.name}</div>
+                <div className="text-[14px] tracking-widest text-[#A1A1A1]">{ticket.phoneNumber.slice(0, 6).replace(/./g, "•").concat(ticket.phoneNumber.slice(6))}</div>
+                <div className="text-[15px] font-semibold text-white mt-1">
+                  Total <span className="ml-2">₮ {ticket.total.toLocaleString()}</span>
+                </div>
+                <div className="text-[11px] text-[#737373] mt-1 tracking-wide">{ticket.ticketId || "SAMPLE_TICKET_PREVIEW1"}</div>
               </div>
-              <div className="flex flex-col justify-center items-center w-full">
-                {origin && <QRCodeSVG className="flex justify-center items-center w-fit p-1 bg-white" value={`${origin}/ticket/${ticket.ticketId}?qr=1`} />}
-                <div className="text-[12px] font-semibold">Scan at the entrance</div>
-              </div>
+
+              {!isStaffScan && (
+                <div className="flex flex-col justify-center items-center w-full pt-2">
+                  {origin && <QRCodeSVG className="flex justify-center items-center w-fit p-1.5 rounded bg-white" value={`${origin}/ticket/${ticket.ticketId}?qr=1`} />}
+                  <div className="text-[12px] font-semibold mt-1.5">Scan at the entrance</div>
+                </div>
+              )}
             </div>
           </div>
         )}
-        <div className="text-[14px] font-semibold mt-4">Save your ticket before you leave.</div>
-        <div className="text-[14px] text-[#A1A1A1] mt-1 ">Download it or take a screenshot with the QR code visible.</div>
-        <div className="flex gap-2 mt-4">
-          <button type="button" onClick={download} disabled={downloading} className="flex h-12 w-62 rounded-[7px] items-center justify-center bg-black dark:bg-white text-white dark:text-black disabled:opacity-60">
-            <ArrowDown className="w-5" /> {downloading ? "Saving..." : "Download ticket"}
-          </button>
-          <button type="button" onClick={share} className="w-24 h-12 rounded-[7px] items-center justify-center border border-[border-input]">
-            {copied ? "Copied" : "Share"}
-          </button>
-        </div>
-      </div>  
+
+        {isStaffScan && ticket && (
+          <div className="mt-4 rounded-[18px] border border-[#262626] bg-[#111111] p-4 flex flex-col gap-3 text-white">
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-[15px] font-semibold">Staff admission</div>
+              <div className={`text-[12px] ${checkedIn ? "text-emerald-400 font-medium" : "text-[#A1A1A1]"}`}>{checkedIn ? "Checked in" : "Awaiting check-in"}</div>
+            </div>
+
+            <form onSubmit={handleCheckInSubmit} className="flex flex-col gap-2">
+              <label htmlFor="staff-pin" className="text-[12px] text-[#A1A1A1]">
+                Staff PIN
+              </label>
+              <div className="flex items-center gap-2.5">
+                <input
+                  id="staff-pin"
+                  type="password"
+                  value={staffPin}
+                  onChange={(e) => {
+                    setStaffPin(e.target.value);
+                    if (pinError) setPinError("");
+                  }}
+                  disabled={checkedIn}
+                  className="flex-1 min-w-0 rounded-[8px] border border-[#333333] bg-[#171717] px-3 h-10 text-sm text-white focus:outline-none focus:border-[#525252] disabled:opacity-60"
+                />
+                <button
+                  type="submit"
+                  disabled={checkedIn || !staffPin.trim()}
+                  className={`px-4 h-10 rounded-[8px] text-sm font-medium shrink-0 transition ${
+                    checkedIn
+                      ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
+                      : staffPin.trim()
+                        ? "bg-white text-black hover:bg-neutral-200"
+                        : "bg-[#3a3a3a] text-[#7a7a7a] cursor-not-allowed"
+                  }`}
+                >
+                  {checkedIn ? "Checked in" : "Check in ticket"}
+                </button>
+              </div>
+            </form>
+
+            {pinError && <div className="text-xs text-red-400">{pinError}</div>}
+
+            <div className="text-[12px] text-[#737373]">Checking in admits everyone on this ticket.</div>
+          </div>
+        )}
+
+        {!isStaffScan && (
+          <>
+            <div className="text-[14px] font-semibold mt-4">Save your ticket before you leave.</div>
+            <div className="text-[14px] text-[#A1A1A1] mt-1">Download it or take a screenshot with the QR code visible.</div>
+            <div className="flex gap-2 mt-4">
+              <button
+                type="button"
+                onClick={download}
+                disabled={downloading}
+                className="flex h-12 w-62 rounded-[7px] items-center justify-center bg-black dark:bg-white text-white dark:text-black disabled:opacity-60"
+              >
+                <ArrowDown className="w-5" /> {downloading ? "Saving..." : "Download ticket"}
+              </button>
+              <button type="button" onClick={share} className="w-24 h-12 rounded-[7px] items-center justify-center border border-[border-input]">
+                {copied ? "Copied" : "Share"}
+              </button>
+            </div>
+          </>
+        )}
+      </div>
     </div>
   );
 }
