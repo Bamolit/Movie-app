@@ -17,9 +17,9 @@ export const Headerlay = () => {
           <Link href="/" className="hidden sm:block text-sm whitespace-nowrap">
             Now showing
           </Link>
-          <div className="cursor-pointer rounded-md p-2 transition-all duration-200 hover:bg-gray-100 dark:hover:bg-gray-800">
+          <Link href="/scan " className="cursor-pointer rounded-md p-2 transition-all duration-200 hover:bg-gray-100 dark:hover:bg-gray-800">
             <ScanLine size={18} />
-          </div>
+          </Link>
 
           <ThemeChanger />
         </div>

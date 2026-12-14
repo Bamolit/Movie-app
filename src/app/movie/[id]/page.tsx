@@ -21,7 +21,7 @@ const page = async ({ params }: { params: Promise<{ id: string }> }) => {
       <Bigposter movie={movie} casts={casts} trailerKey={trailerKey} />
 
       <div className="px-4 sm:px-8 md:px-28 mt-6">
-        <Secondsection hall={String(movie.hall ?? "")} movieTitle={movie.title} />
+        <Secondsection hall={String(movie.hall ?? "")} movieTitle={movie.title} movieId={movie.id} posterPath={movie.poster_path} />
       </div>
     </div>
   );

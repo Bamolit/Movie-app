@@ -6,10 +6,7 @@ type Hall = {
   aislesAfter: number[];
 };
 type Movie = {
-  [x: string]: any;
-  time: ReactNode;
-  index: Key | null | undefined;
-  genre: any;
+  time: string;
   hall: string;
   backdrop_path: string;
   id: number;

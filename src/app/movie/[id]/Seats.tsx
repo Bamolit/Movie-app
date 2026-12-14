@@ -83,26 +83,32 @@ export const Seats = ({ movie, date, time, seat, handleSeat }: SeatsProps) => {
                       const seatId = `${rowLabel}${seatNumber}`;
                       const isRemoved = hall.removed.includes(seatId);
                       const isSelected = seat.includes(seatId);
+                      const hasAisleAfter = hall.aislesAfter.includes(seatNumber);
 
-                      if (isRemoved) {
-                        return <div key={seatId} className="w-8 h-8 shrink-0" aria-hidden="true" />;
-                      }
-
-                      const seatStyle = isSelected
-                        ? "bg-black text-white dark:bg-white dark:text-black border-zinc-900 dark:border-zinc-200"
-                        : isVipRow
-                          ? "bg-amber-200/80 text-amber-950 dark:bg-amber-900/50 dark:text-amber-200 border-amber-500 hover:bg-amber-300/80 dark:hover:bg-amber-800/60"
-                          : "bg-neutral-200 text-black dark:bg-neutral-800 dark:text-white border-zinc-500 hover:bg-neutral-300 dark:hover:bg-neutral-700";
-
-                      return (
+                      const seatNode = isRemoved ? (
+                        <div key={seatId} className="w-8 h-8 shrink-0" aria-hidden="true" />
+                      ) : (
                         <Button
                           key={seatId}
                           type="button"
                           onClick={() => toggleSeat(seatId)}
-                          className={`w-8 h-8 text-xs border-b-2 rounded-t-lg rounded-bl-xs cursor-pointer transition-colors shrink-0 ${seatStyle}`}
+                          className={`w-8 h-8 text-xs border-b-2 rounded-t-lg rounded-bl-xs cursor-pointer transition-colors shrink-0 ${
+                            isSelected
+                              ? "bg-black text-white dark:bg-white dark:text-black border-zinc-900 dark:border-zinc-200"
+                              : isVipRow
+                                ? "bg-amber-200/80 text-amber-950 dark:bg-amber-900/50 dark:text-amber-200 border-amber-500 hover:bg-amber-300/80 dark:hover:bg-amber-800/60"
+                                : "bg-neutral-200 text-black dark:bg-neutral-800 dark:text-white border-zinc-500 hover:bg-neutral-300 dark:hover:bg-neutral-700"
+                          }`}
                         >
                           {seatNumber}
                         </Button>
+                      );
+
+                      return (
+                        <div key={seatId} className="flex items-center">
+                          {seatNode}
+                          {hasAisleAfter && <div className="w-3 shrink-0" aria-hidden="true" />}
+                        </div>
                       );
                     })}
                   </div>

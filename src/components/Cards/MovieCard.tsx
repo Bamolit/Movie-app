@@ -1,5 +1,6 @@
 import { getGenreNames } from "@/constants/genres";
 import { Clock5, Star } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 type MovieProps = {
   movie: Movie;
@@ -13,7 +14,13 @@ export const MovieCard = ({ movie }: MovieProps) => {
     >
       <div className="relative w-full aspect-[2/3] overflow-hidden bg-neutral-200 dark:bg-neutral-800">
         {movie.poster_path ? (
-          <img src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`} alt={movie.title} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+          <Image
+            src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
+            alt={movie.title}
+            fill
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+            className="object-cover transition-transform duration-300 group-hover:scale-105"
+          />
         ) : null}
 
         <div className="absolute inset-2.5 sm:inset-3 flex flex-col justify-between items-start pointer-events-none">

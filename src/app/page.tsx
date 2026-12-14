@@ -1,5 +1,5 @@
 import { Poster } from "@/components/Poster/Poster";
-import { getNowPlayingMovies, requestMovieData } from "@/lib/tmdb";
+import { getNowPlayingMovies } from "@/lib/tmdb";
 import { Cards } from "@/components/Cards/Cards";
 
 const Home = async () => {
@@ -9,7 +9,7 @@ const Home = async () => {
     <div className="h-screen w-full m-auto  flex flex-col items-center">
       <Poster movies={movies[0]} />
       <div className="w-full max-w-320 mt-6 ">
-        <Cards movies={movies} />`
+        <Cards movies={movies} />
       </div>
     </div>
   );
