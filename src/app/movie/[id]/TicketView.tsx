@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, Tv } from "lucide-react";
+import { ArrowDown, CheckCircle2, Tv } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { QRCodeSVG } from "qrcode.react";
 import Image from "next/image";
@@ -24,6 +24,7 @@ export interface TicketBooking {
   movieImage: string | null;
   total: number;
   status?: string;
+  checkedInAt?: string;
   createdAt?: string;
 }
 
@@ -39,18 +40,40 @@ export function TicketView({ ticket, error }: { ticket: TicketBooking | null; er
   const isStaffScan = typeof window !== "undefined" && (new URLSearchParams(window.location.search).get("qr") === "1" || new URLSearchParams(window.location.search).get("staff") === "1");
 
   const [staffPin, setStaffPin] = useState("");
-  const [checkedIn, setCheckedIn] = useState(false);
+  const [checkedIn, setCheckedIn] = useState(ticket?.status === "checked_in");
+  const [checkedInAt, setCheckedInAt] = useState<string | undefined>(ticket?.checkedInAt);
+  const [checkingIn, setCheckingIn] = useState(false);
   const [pinError, setPinError] = useState("");
 
-  const handleCheckInSubmit = (e: React.FormEvent) => {
+  const handleCheckInSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (checkedIn) return;
+    if (!ticket || checkedIn || checkingIn) return;
 
-    if (staffPin.trim() === "1234") {
+    setCheckingIn(true);
+    setPinError("");
+
+    try {
+      const response = await fetch(`/api/ticket/${ticket.ticketId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin: staffPin.trim() }),
+      });
+
+      const result = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        setPinError(result?.error ?? "WRONG PIN");
+        return;
+      }
+
       setCheckedIn(true);
-      setPinError("");
-    } else {
-      setPinError("WRONG PIN");
+      setCheckedInAt(result?.checkedInAt ?? new Date().toISOString());
+      setStaffPin("");
+    } catch (err) {
+      console.error("Failed to check in ticket:", err);
+      setPinError("Check-in failed. Try again.");
+    } finally {
+      setCheckingIn(false);
     }
   };
 
@@ -159,44 +182,52 @@ export function TicketView({ ticket, error }: { ticket: TicketBooking | null; er
           <div className="mt-4 rounded-[18px] border border-[#262626] bg-[#111111] p-4 flex flex-col gap-3 text-white">
             <div className="flex items-center justify-between gap-2">
               <div className="text-[15px] font-semibold">Staff admission</div>
-              <div className={`text-[12px] ${checkedIn ? "text-emerald-400 font-medium" : "text-[#A1A1A1]"}`}>{checkedIn ? "Checked in" : "Awaiting check-in"}</div>
+              <div className={`text-[12px] flex items-center gap-1 ${checkedIn ? "text-emerald-400 font-medium" : "text-[#A1A1A1]"}`}>
+                {checkedIn && <CheckCircle2 className="w-3.5 h-3.5" />}
+                {checkedIn ? "Checked in" : "Awaiting check-in"}
+              </div>
             </div>
 
-            <form onSubmit={handleCheckInSubmit} className="flex flex-col gap-2">
-              <label htmlFor="staff-pin" className="text-[12px] text-[#A1A1A1]">
-                Staff PIN
-              </label>
-              <div className="flex items-center gap-2.5">
-                <input
-                  id="staff-pin"
-                  type="password"
-                  value={staffPin}
-                  onChange={(e) => {
-                    setStaffPin(e.target.value);
-                    if (pinError) setPinError("");
-                  }}
-                  disabled={checkedIn}
-                  className="flex-1 min-w-0 rounded-[8px] border border-[#333333] bg-[#171717] px-3 h-10 text-sm text-white focus:outline-none focus:border-[#525252] disabled:opacity-60"
-                />
-                <button
-                  type="submit"
-                  disabled={checkedIn || !staffPin.trim()}
-                  className={`px-4 h-10 rounded-[8px] text-sm font-medium shrink-0 transition ${
-                    checkedIn
-                      ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
-                      : staffPin.trim()
-                        ? "bg-white text-black hover:bg-neutral-200"
-                        : "bg-[#3a3a3a] text-[#7a7a7a] cursor-not-allowed"
-                  }`}
-                >
-                  {checkedIn ? "Checked in" : "Check in ticket"}
-                </button>
+            {checkedIn ? (
+              <div className="rounded-[10px] border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-3 flex flex-col gap-1">
+                <div className="text-sm font-medium text-emerald-300">
+                  Admitted · {ticket.seat.length} {ticket.seat.length === 1 ? "guest" : "guests"} ({ticket.seat.join(", ")})
+                </div>
+                {checkedInAt && <div className="text-xs text-emerald-200/70">Checked in at {format(new Date(checkedInAt), "MMM d, yyyy · HH:mm")}</div>}
               </div>
-            </form>
+            ) : (
+              <form onSubmit={handleCheckInSubmit} className="flex flex-col gap-2">
+                <label htmlFor="staff-pin" className="text-[12px] text-[#A1A1A1]">
+                  Staff PIN
+                </label>
+                <div className="flex items-center gap-2.5">
+                  <input
+                    id="staff-pin"
+                    type="password"
+                    value={staffPin}
+                    onChange={(e) => {
+                      setStaffPin(e.target.value);
+                      if (pinError) setPinError("");
+                    }}
+                    disabled={checkingIn}
+                    className="flex-1 min-w-0 rounded-[8px] border border-[#333333] bg-[#171717] px-3 h-10 text-sm text-white focus:outline-none focus:border-[#525252] disabled:opacity-60"
+                  />
+                  <button
+                    type="submit"
+                    disabled={checkingIn || !staffPin.trim()}
+                    className={`px-4 h-10 rounded-[8px] text-sm font-medium shrink-0 transition ${
+                      staffPin.trim() && !checkingIn ? "bg-white text-black hover:bg-neutral-200 cursor-pointer" : "bg-[#3a3a3a] text-[#7a7a7a] cursor-not-allowed"
+                    }`}
+                  >
+                    {checkingIn ? "Checking in..." : "Check in ticket"}
+                  </button>
+                </div>
+              </form>
+            )}
 
             {pinError && <div className="text-xs text-red-400">{pinError}</div>}
 
-            <div className="text-[12px] text-[#737373]">Checking in admits everyone on this ticket.</div>
+            <div className="text-[12px] text-[#737373]">{checkedIn ? "This ticket has already been used for entry." : "Checking in admits everyone on this ticket."}</div>
           </div>
         )}
 
