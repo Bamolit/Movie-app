@@ -1,12 +1,16 @@
 import { get, put } from "@vercel/blob";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
 const STAFF_PIN = process.env.STAFF_PIN ?? "1234";
 
-export async function PATCH(request: Request) {
+type CheckinContext = {
+  params: Promise<{ ticketId: string }>;
+};
+
+export async function PATCH(request: NextRequest, context: CheckinContext) {
+  const { ticketId } = await context.params;
   const body = await request.json().catch(() => null);
   const pin = typeof body?.pin === "string" ? body.pin.trim() : "";
-  const ticketId = typeof body?.ticketId === "string" ? body.ticketId.trim() : "";
 
   if (pin !== STAFF_PIN) {
     return NextResponse.json({ error: "WRONG PIN" }, { status: 401 });
@@ -32,13 +36,7 @@ export async function PATCH(request: Request) {
     }
 
     const checkedInAt = new Date().toISOString();
-    const updatedTicket = {
-      ...ticketData,
-      status: "checked_in",
-      checkedInAt,
-    };
-
-    await put(pathname, JSON.stringify(updatedTicket), {
+    await put(pathname, JSON.stringify({ ...ticketData, status: "checked_in", checkedInAt }), {
       access: "private",
       contentType: "application/json",
       allowOverwrite: true,

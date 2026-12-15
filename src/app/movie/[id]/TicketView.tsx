@@ -53,7 +53,7 @@ export function TicketView({ ticket, error }: { ticket: TicketBooking | null; er
     setPinError("");
 
     try {
-      const response = await fetch(`/api/ticket/${ticket.ticketId}`, {
+      const response = await fetch(`/api/checkin/${ticket.ticketId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ pin: staffPin.trim() }),

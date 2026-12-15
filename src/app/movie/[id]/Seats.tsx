@@ -99,7 +99,7 @@ export const Seats = ({ movie, date, time, seat, takenSeats, handleSeat }: Seats
                           type="button"
                           disabled={isTaken}
                           onClick={() => toggleSeat(seatId)}
-                          title={isTaken ? `${seatId} — Захиалагдсан` : seatId}
+                          title={isTaken ? `${seatId}` : seatId}
                           className={`w-8 h-8 text-xs border-b-2 rounded-t-lg rounded-bl-xs transition-all duration-150 shrink-0 ${
                             isTaken
                               ? "bg-neutral-300/60 text-neutral-400 dark:bg-neutral-900 dark:text-neutral-600 border-neutral-300 dark:border-neutral-800 cursor-not-allowed line-through opacity-45 hover:opacity-25"
@@ -125,21 +125,6 @@ export const Seats = ({ movie, date, time, seat, takenSeats, handleSeat }: Seats
                 </div>
               );
             })}
-          </div>
-        </div>
-
-        <div className="flex items-center gap-5 text-xs text-[#737373] pt-2 border-t border-[#E5E5E5] dark:border-neutral-800 w-full justify-center">
-          <div className="flex items-center gap-1.5">
-            <div className="w-4 h-4 rounded-t-md border-b-2 border-zinc-500 bg-neutral-200 dark:bg-neutral-800" />
-            <span>Сул</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <div className="w-4 h-4 rounded-t-md border-b-2 border-zinc-900 dark:border-zinc-200 bg-black dark:bg-white" />
-            <span>Сонгосон</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <div className="w-4 h-4 rounded-t-md border-b-2 border-neutral-300 dark:border-neutral-800 bg-neutral-300/60 dark:bg-neutral-900 opacity-45" />
-            <span>Авахгүй</span>
           </div>
         </div>
       </div>

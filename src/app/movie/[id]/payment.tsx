@@ -77,7 +77,7 @@ export const Payment = ({ date, time, seat, hall, movieId, movieTitle, posterPat
       setBookingError("");
 
       try {
-        const response = await fetch("/api/ticket", {
+        const response = await fetch("/api/booking", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(buildBookingPayload(values)),
