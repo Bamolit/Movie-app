@@ -130,16 +130,16 @@ export const Seats = ({ movie, date, time, seat, takenSeats, handleSeat }: Seats
 
         <div className="flex items-center gap-5 text-xs text-[#737373] pt-2 border-t border-[#E5E5E5] dark:border-neutral-800 w-full justify-center">
           <div className="flex items-center gap-1.5">
-            <span className="w-3.5 h-3.5 rounded-t bg-neutral-200 dark:bg-neutral-800 border-b border-zinc-500 inline-block" />
-            Available
+            <div className="w-4 h-4 rounded-t-md border-b-2 border-zinc-500 bg-neutral-200 dark:bg-neutral-800" />
+            <span>Сул</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-3.5 h-3.5 rounded-t bg-black dark:bg-white inline-block" />
-            Selected
+            <div className="w-4 h-4 rounded-t-md border-b-2 border-zinc-900 dark:border-zinc-200 bg-black dark:bg-white" />
+            <span>Сонгосон</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-3.5 h-3.5 rounded-t bg-neutral-300/60 dark:bg-neutral-900 border-b border-neutral-400 dark:border-neutral-800 opacity-45 inline-block" />
-            Taken
+            <div className="w-4 h-4 rounded-t-md border-b-2 border-neutral-300 dark:border-neutral-800 bg-neutral-300/60 dark:bg-neutral-900 opacity-45" />
+            <span>Авахгүй</span>
           </div>
         </div>
       </div>

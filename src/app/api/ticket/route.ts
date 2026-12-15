@@ -3,13 +3,17 @@ import { NextResponse } from "next/server";
 
 const STAFF_PIN = process.env.STAFF_PIN ?? "1234";
 
-export async function PATCH(request: Request, context: { params: Promise<{ ticketId: string }> }) {
-  const { ticketId } = await context.params;
+export async function PATCH(request: Request) {
   const body = await request.json().catch(() => null);
   const pin = typeof body?.pin === "string" ? body.pin.trim() : "";
+  const ticketId = typeof body?.ticketId === "string" ? body.ticketId.trim() : "";
 
   if (pin !== STAFF_PIN) {
     return NextResponse.json({ error: "WRONG PIN" }, { status: 401 });
+  }
+
+  if (!ticketId) {
+    return NextResponse.json({ error: "Missing ticketId" }, { status: 400 });
   }
 
   const pathname = `ticketData/${ticketId}.json`;
