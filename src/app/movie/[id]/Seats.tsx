@@ -3,24 +3,18 @@
 import { HALLS, type HallId } from "@/constants/halls";
 import { Button } from "@base-ui/react";
 import { set } from "date-fns";
-import { useEffect, useRef } from "react";
 import { disable as Disable } from "./disable";
 
 type SeatsProps = {
-  movie: { id?: string | number; title?: string; Title?: string; hall: string };
+  movie: { hall: string };
   date: number | null;
   time: string;
   seat: string[];
+  takenSeats: string[];
   handleSeat: (value: string[]) => void;
 };
 
 const MAX_SEATS = 8;
-
-function getSeatStorageKey(movie: SeatsProps["movie"], date: number | null, time: string): string | null {
-  if (date === null || !time) return null;
-  const movieKey = movie.id ?? movie.Title ?? movie.title ?? "movie";
-  return `selected-seats:${movieKey}:${movie.hall}:day-${date}:${time}`;
-}
 
 function isTimeSlotPast(dayIndex: number | null, slot: string, now: Date): boolean {
   if (dayIndex === null || dayIndex < 0 || !slot) return true;
@@ -41,51 +35,8 @@ function isTimeSlotPast(dayIndex: number | null, slot: string, now: Date): boole
   return now.getTime() >= slotDateTime.getTime();
 }
 
-export const Seats = ({ movie, date, time, seat, handleSeat }: SeatsProps) => {
+export const Seats = ({ movie, date, time, seat, takenSeats, handleSeat }: SeatsProps) => {
   const hall = HALLS[movie.hall as HallId];
-  const storageKey = getSeatStorageKey(movie, date, time);
-  const lastRestoredKeyRef = useRef<string | null>(null);
-
-  // Өдөр, цаг эсвэл кино өөрчлөгдөхөд хадгалсан суудлыг сэргээнэ
-  useEffect(() => {
-    if (!storageKey || typeof window === "undefined") return;
-    if (lastRestoredKeyRef.current === storageKey) return;
-
-    lastRestoredKeyRef.current = storageKey;
-
-    try {
-      const saved = window.localStorage.getItem(storageKey);
-      if (!saved) {
-        handleSeat([]);
-        return;
-      }
-
-      const parsed = JSON.parse(saved);
-      if (Array.isArray(parsed)) {
-        const validSeats = parsed.filter((item): item is string => typeof item === "string").slice(0, MAX_SEATS);
-        handleSeat(validSeats);
-      }
-    } catch (error) {
-      console.error("Failed to load saved seats:", error);
-    }
-  }, [storageKey, handleSeat]);
-
-  // Сонгогдсон суудлыг localStorage-д хадгална
-  useEffect(() => {
-    if (!storageKey || typeof window === "undefined") return;
-    if (lastRestoredKeyRef.current !== storageKey) return;
-
-    try {
-      if (seat.length > 0) {
-        window.localStorage.setItem(storageKey, JSON.stringify(seat.slice(0, MAX_SEATS)));
-      } else {
-        window.localStorage.removeItem(storageKey);
-      }
-    } catch (error) {
-      console.error("Failed to save selected seats:", error);
-    }
-  }, [seat, storageKey]);
-
   if (!hall) return null;
 
   const isPast = isTimeSlotPast(date, time, new Date());
@@ -94,6 +45,8 @@ export const Seats = ({ movie, date, time, seat, handleSeat }: SeatsProps) => {
   }
 
   const toggleSeat = (seatId: string) => {
+    if (takenSeats.includes(seatId)) return;
+
     const nextSeats = seat.includes(seatId) ? seat.filter((id) => id !== seatId) : [...seat, seatId];
     handleSeat(nextSeats.slice(0, MAX_SEATS));
   };
@@ -134,7 +87,8 @@ export const Seats = ({ movie, date, time, seat, handleSeat }: SeatsProps) => {
                       const seatNumber = colIndex + 1;
                       const seatId = `${rowLabel}${seatNumber}`;
                       const isRemoved = hall.removed.includes(seatId);
-                      const isSelected = seat.includes(seatId);
+                      const isTaken = takenSeats.includes(seatId);
+                      const isSelected = !isTaken && seat.includes(seatId);
                       const hasAisleAfter = hall.aislesAfter.includes(seatNumber);
 
                       const seatNode = isRemoved ? (
@@ -143,13 +97,17 @@ export const Seats = ({ movie, date, time, seat, handleSeat }: SeatsProps) => {
                         <Button
                           key={seatId}
                           type="button"
+                          disabled={isTaken}
                           onClick={() => toggleSeat(seatId)}
-                          className={`w-8 h-8 text-xs border-b-2 rounded-t-lg rounded-bl-xs cursor-pointer transition-colors shrink-0 ${
-                            isSelected
-                              ? "bg-black text-white dark:bg-white dark:text-black border-zinc-900 dark:border-zinc-200"
-                              : isVipRow
-                                ? "bg-amber-200/80 text-amber-950 dark:bg-amber-900/50 dark:text-amber-200 border-amber-500 hover:bg-amber-300/80 dark:hover:bg-amber-800/60"
-                                : "bg-neutral-200 text-black dark:bg-neutral-800 dark:text-white border-zinc-500 hover:bg-neutral-300 dark:hover:bg-neutral-700"
+                          title={isTaken ? `${seatId} — Захиалагдсан` : seatId}
+                          className={`w-8 h-8 text-xs border-b-2 rounded-t-lg rounded-bl-xs transition-all duration-150 shrink-0 ${
+                            isTaken
+                              ? "bg-neutral-300/60 text-neutral-400 dark:bg-neutral-900 dark:text-neutral-600 border-neutral-300 dark:border-neutral-800 cursor-not-allowed line-through opacity-45 hover:opacity-25"
+                              : isSelected
+                                ? "bg-black text-white dark:bg-white dark:text-black border-zinc-900 dark:border-zinc-200 cursor-pointer hover:opacity-75"
+                                : isVipRow
+                                  ? "bg-amber-200/80 text-amber-950 dark:bg-amber-900/50 dark:text-amber-200 border-amber-500 hover:bg-amber-300/80 dark:hover:bg-amber-800/60 cursor-pointer"
+                                  : "bg-neutral-200 text-black dark:bg-neutral-800 dark:text-white border-zinc-500 hover:bg-neutral-300 dark:hover:bg-neutral-700 cursor-pointer"
                           }`}
                         >
                           {seatNumber}
@@ -167,6 +125,21 @@ export const Seats = ({ movie, date, time, seat, handleSeat }: SeatsProps) => {
                 </div>
               );
             })}
+          </div>
+        </div>
+
+        <div className="flex items-center gap-5 text-xs text-[#737373] pt-2 border-t border-[#E5E5E5] dark:border-neutral-800 w-full justify-center">
+          <div className="flex items-center gap-1.5">
+            <span className="w-3.5 h-3.5 rounded-t bg-neutral-200 dark:bg-neutral-800 border-b border-zinc-500 inline-block" />
+            Available
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="w-3.5 h-3.5 rounded-t bg-black dark:bg-white inline-block" />
+            Selected
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="w-3.5 h-3.5 rounded-t bg-neutral-300/60 dark:bg-neutral-900 border-b border-neutral-400 dark:border-neutral-800 opacity-45 inline-block" />
+            Taken
           </div>
         </div>
       </div>

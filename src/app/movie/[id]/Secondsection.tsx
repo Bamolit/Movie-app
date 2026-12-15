@@ -20,7 +20,7 @@ export const Secondsection = ({ hall, movieTitle, movieId, posterPath }: Seconds
       <Booking date={date} time={time} handleDate={handleDate} handleTime={handleTime} />
 
       <div className="flex items-start gap-4 mt-5 w-full">
-        <Seats movie={{ hall }} date={date} time={time} seat={seat} handleSeat={handleSeat} />
+        <Seats movie={{ hall }} date={date} time={time} seat={seat} handleSeat={handleSeat} takenSeats={[]} />
         <Payment date={date} time={time} seat={seat} hall={hall} movieTitle={movieTitle} movieId={movieId} posterPath={posterPath} />
       </div>
     </div>

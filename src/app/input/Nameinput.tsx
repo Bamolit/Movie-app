@@ -13,7 +13,7 @@ export const Nameinput = ({ control }: { control: Control<UserInput> }) => {
         {...field}
         onChange={(event) => {
           field.onChange(event);
-        }}
+        }}  
         id="name"
         placeholder="Your full name"
         type="text"
