@@ -13,13 +13,15 @@ export async function GET(request: Request) {
   }
 
   const normalizedTime = time.replace(":", "-");
-  const prefix = `seatData/${movieId}/${date}/${normalizedTime}/${hall}/`;
 
   try {
+    const prefix = `seatData/${movieId}/${date}/${normalizedTime}/${hall}/`;
     const result = await list({ prefix });
-    const takenSeats = result.blobs.map((blob) => blob.pathname.slice(prefix.length).replace(/\.json$/, "")).filter((seat) => /^[A-J]\d{1,2}$/.test(seat));
+    const takenSeats = result.blobs
+      .map((blob) => blob.pathname.slice(prefix.length).replace(/\.json$/, ""))
+      .filter((seat) => /^[A-J]\d{1,2}$/.test(seat));
 
-    return NextResponse.json({ takenSeats });
+    return NextResponse.json({ takenSeats: [...new Set(takenSeats)] });
   } catch (error) {
     console.error("Failed to load reserved seats", error);
     return NextResponse.json({ error: "Could not load reserved seats" }, { status: 500 });

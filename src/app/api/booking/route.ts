@@ -15,6 +15,7 @@ const bookingSchema = userSchema.extend({
   Title: z.string().trim().min(1).max(200),
   movieImage: z.string().max(2048).nullable().optional(),
   movieHall: z.string().refine((value) => value in HALLS),
+  total: z.number().optional(),
 });
 
 const REGULAR_TICKET_PRICE = 20000;
@@ -82,6 +83,8 @@ export async function POST(request: Request) {
         await put(pathname, JSON.stringify({ movieId: booking.movieId, date: booking.date, time: booking.time, hall: hallId, seat: seatId, ticketId }), {
           access: "private",
           contentType: "application/json",
+          addRandomSuffix: false,
+          allowOverwrite: false,
         });
         createdSeatPaths.push(pathname);
       } catch (error) {
@@ -100,6 +103,8 @@ export async function POST(request: Request) {
     await put(`ticketData/${ticketId}.json`, JSON.stringify(ticketData), {
       access: "private",
       contentType: "application/json",
+      addRandomSuffix: false,
+      allowOverwrite: true,
     });
 
     return NextResponse.json({ ticketId }, { status: 201 });

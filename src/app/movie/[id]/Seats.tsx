@@ -52,37 +52,37 @@ export const Seats = ({ movie, date, time, seat, takenSeats, handleSeat }: Seats
   };
 
   return (
-    <div>
-      <div className="flex justify-between items-center">
-        <div className="flex gap-3 items-center">
-          <div className="flex items-center text-xs justify-center w-6 h-6 rounded-full text-white bg-[black] dark:bg-white dark:text-black">02</div>
-          <span className="text-xl">Find your favorite seat</span>
+    <div className="w-full min-w-0">
+      <div className="flex justify-between items-center gap-2">
+        <div className="flex gap-2.5 sm:gap-3 items-center min-w-0">
+          <div className="flex items-center text-xs justify-center w-6 h-6 rounded-full text-white bg-[black] dark:bg-white dark:text-black shrink-0">02</div>
+          <span className="text-base sm:text-xl truncate">Find your favorite seat</span>
         </div>
-        <div className="text-sm font-medium text-neutral-500">{"name" in hall ? String(hall.name) : movie.hall}</div>
+        <div className="text-xs sm:text-sm font-medium text-neutral-500 shrink-0">{"name" in hall ? String(hall.name) : movie.hall}</div>
       </div>
 
-      <div className="mt-4 border border-[#E5E5E5] rounded-xl p-6 flex flex-col items-center gap-4">
+      <div className="mt-4 border border-[#E5E5E5] dark:border-neutral-800 rounded-xl p-3 sm:p-5 md:p-6 flex flex-col items-center gap-3 sm:gap-4 w-full min-w-0">
         <div className="w-full max-w-md mx-auto">
-          <svg viewBox="0 0 400 28" className="w-full h-6 overflow-visible" fill="none" aria-hidden="true">
+          <svg viewBox="0 0 400 28" className="w-full h-5 sm:h-6 overflow-visible" fill="none" aria-hidden="true">
             <path d="M 8 18 Q 200 4 392 18" stroke="#dc2626" strokeWidth="2.5" strokeLinecap="round" />
           </svg>
         </div>
-        <div className="text-xs text-[#737373]">SCREEN THIS WAY</div>
+        <div className="text-[11px] sm:text-xs text-[#737373] tracking-wide">SCREEN THIS WAY</div>
 
         <div className="w-full overflow-x-auto pb-2">
-          <div className="min-w-fit mx-auto flex flex-col items-center gap-2 px-1">
+          <div className="min-w-fit mx-auto flex flex-col items-center gap-1.5 sm:gap-2 px-1">
             {Array.from({ length: hall.rows }, (_, rowIndex) => {
               const rowLabel = String.fromCharCode(65 + rowIndex);
               const isVipRow = hall.vipRows.includes(rowLabel);
 
               return (
-                <div className="flex items-center gap-2" key={rowLabel}>
-                  <div className="w-7 flex flex-col items-center justify-center leading-none shrink-0">
-                    <span className="text-xs font-medium text-neutral-500">{rowLabel}</span>
-                    {isVipRow && <span className="mt-0.5 text-[9px] font-bold tracking-tight text-amber-600 dark:text-amber-400">VIP</span>}
+                <div className="flex items-center gap-1.5 sm:gap-2" key={rowLabel}>
+                  <div className="w-5 sm:w-6 md:w-7 flex flex-col items-center justify-center leading-none shrink-0">
+                    <span className="text-[11px] sm:text-xs font-medium text-neutral-500">{rowLabel}</span>
+                    {isVipRow && <span className="mt-0.5 text-[8px] sm:text-[9px] font-bold tracking-tight text-amber-600 dark:text-amber-400">VIP</span>}
                   </div>
 
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-1 sm:gap-1.5">
                     {Array.from({ length: hall.columns }, (_, colIndex) => {
                       const seatNumber = colIndex + 1;
                       const seatId = `${rowLabel}${seatNumber}`;
@@ -92,7 +92,7 @@ export const Seats = ({ movie, date, time, seat, takenSeats, handleSeat }: Seats
                       const hasAisleAfter = hall.aislesAfter.includes(seatNumber);
 
                       const seatNode = isRemoved ? (
-                        <div key={seatId} className="w-8 h-8 shrink-0" aria-hidden="true" />
+                        <div key={seatId} className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 shrink-0" aria-hidden="true" />
                       ) : (
                         <Button
                           key={seatId}
@@ -100,7 +100,7 @@ export const Seats = ({ movie, date, time, seat, takenSeats, handleSeat }: Seats
                           disabled={isTaken}
                           onClick={() => toggleSeat(seatId)}
                           title={isTaken ? `${seatId}` : seatId}
-                          className={`w-8 h-8 text-xs border-b-2 rounded-t-lg rounded-bl-xs transition-all duration-150 shrink-0 ${
+                          className={`w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 text-[10px] sm:text-xs border-b-2 rounded-t-md sm:rounded-t-lg rounded-bl-xs transition-all duration-150 shrink-0 ${
                             isTaken
                               ? "bg-neutral-300/60 text-neutral-400 dark:bg-neutral-900 dark:text-neutral-600 border-neutral-300 dark:border-neutral-800 cursor-not-allowed line-through opacity-45 hover:opacity-25"
                               : isSelected
@@ -117,7 +117,7 @@ export const Seats = ({ movie, date, time, seat, takenSeats, handleSeat }: Seats
                       return (
                         <div key={seatId} className="flex items-center">
                           {seatNode}
-                          {hasAisleAfter && <div className="w-3 shrink-0" aria-hidden="true" />}
+                          {hasAisleAfter && <div className="w-1.5 sm:w-2.5 md:w-3 shrink-0" aria-hidden="true" />}
                         </div>
                       );
                     })}

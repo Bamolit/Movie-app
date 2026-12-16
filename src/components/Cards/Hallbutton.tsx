@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { hallIds, type HallId } from "@/constants/halls";
 import { List } from "lucide-react";
 import { Button } from "../ui/button";
@@ -12,28 +11,21 @@ type HallbuttonProps = {
   onSelectHall: (hall: HallFilter) => void;
 };
 
-export const Hallbutton = ({ selectedHall: controlledHall, onSelectHall }: HallbuttonProps) => {
-  const [internalHall, setInternalHall] = useState<HallFilter>("ALL");
-  const activeHall = controlledHall ?? internalHall;
+const getHallButtonClass = (isSelected: boolean) =>
+  `h-8 px-3 sm:h-9 sm:px-4 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+    isSelected
+      ? "bg-neutral-950 text-white dark:bg-white dark:text-neutral-950"
+      : "bg-white text-neutral-900 border border-neutral-200 hover:bg-neutral-100 dark:bg-transparent dark:text-neutral-200 dark:border-neutral-800 dark:hover:bg-neutral-800"
+  }`;
 
-  const handleSelect = (hall: HallFilter) => {
-    setInternalHall(hall);
-    onSelectHall?.(hall);
-  };
+export const Hallbutton = ({ selectedHall, onSelectHall }: HallbuttonProps) => {
+  const activeHall: HallFilter = selectedHall ?? "ALL";
 
   return (
-    <div className="flex items-center gap-2.5 overflow-x-auto py-1 no-scrollbar">
-      <List className="w-4 h-4 text-neutral-600 dark:text-neutral-400 shrink-0 mr-1" />
+    <div role="group" aria-label="Filter by cinema hall" className="flex flex-wrap items-center gap-2 sm:gap-2.5 w-full py-1">
+      <List className="w-4 h-4 text-neutral-600 dark:text-neutral-400 shrink-0 mr-0.5 sm:mr-1" />
 
-      <Button
-        type="button"
-        onClick={() => handleSelect("ALL")}
-        className={`h-9 px-4 rounded-full text-sm font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-          activeHall === "ALL"
-            ? "bg-neutral-950 text-white dark:bg-white dark:text-neutral-950"
-            : "bg-white text-neutral-900 border border-neutral-200 hover:bg-neutral-100 dark:bg-transparent dark:text-neutral-200 dark:border-neutral-800 dark:hover:bg-neutral-800"
-        }`}
-      >
+      <Button type="button" aria-pressed={activeHall === "ALL"} onClick={() => onSelectHall("ALL")} className={getHallButtonClass(activeHall === "ALL")}>
         All halls
       </Button>
 
@@ -41,16 +33,7 @@ export const Hallbutton = ({ selectedHall: controlledHall, onSelectHall }: Hallb
         const isSelected = activeHall === id;
 
         return (
-          <Button
-            key={id}
-            type="button"
-            onClick={() => handleSelect(id)}  
-            className={`h-9 px-4 rounded-full text-sm font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-              isSelected
-                ? "bg-neutral-950 text-white dark:bg-white dark:text-neutral-950"
-                : "bg-white text-neutral-900 border border-neutral-200 hover:bg-neutral-100 dark:bg-transparent dark:text-neutral-200 dark:border-neutral-800 dark:hover:bg-neutral-800"
-            }`}
-          >
+          <Button key={id} type="button" aria-pressed={isSelected} onClick={() => onSelectHall(id)} className={getHallButtonClass(isSelected)}>
             Hall {id}
           </Button>
         );

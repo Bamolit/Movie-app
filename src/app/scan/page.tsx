@@ -8,12 +8,10 @@ import { useRouter } from "next/navigation";
 
 const Scan = () => {
   const router = useRouter();
-  const [result, setResult] = useState("");
   const [cameraEnabled, setCameraEnabled] = useState(false);
   const { ref } = useZxing({
     paused: !cameraEnabled,
     onDecodeResult(result) {
-      setResult(result.rawValue);
       setCameraEnabled(false);
       router.push(`${result.rawValue}`);
     },
@@ -23,7 +21,7 @@ const Scan = () => {
       <div>
         <div className="text-[10px]">CINEMA ENTRANCE</div>
         <div className="text-[34px] font-bold">Scan. Check. Enjoy.</div>
-        <div className="text-[#A1A1A1] text-[14px]">Scan a guest's ticket to view their booking. Staff PIN is required to check</div>
+        <div className="text-[#A1A1A1] text-[14px]">Scan a guest&apos;s ticket to view their booking. Staff PIN is required to check</div>
         <div className="w-full rounded-[18px] p-6 border border-[#525252]   ">
           <div className="relative w-full h-70 overflow-hidden rounded-[10px] border bg-black">{cameraEnabled && <video ref={ref} muted playsInline className="h-full w-full object-cover" />}</div>
           <button

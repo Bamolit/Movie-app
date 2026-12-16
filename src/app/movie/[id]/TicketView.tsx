@@ -112,45 +112,45 @@ export function TicketView({ ticket, error }: { ticket: TicketBooking | null; er
   };
 
   return (
-    <div className="w-full flex justify-center mb-20 items-center">
-      <div className="flex flex-col w-88">
-        <div className="text-[20px] font-semibold">{isStaffScan ? "Ticket check-in" : "Booking confirmed"}</div>
+    <div className="w-full px-4 pt-6 pb-20 flex justify-center items-start">
+      <div className="flex flex-col w-full max-w-[24rem] sm:max-w-[26rem]">
+        <div className="text-lg sm:text-[20px] font-semibold">{isStaffScan ? "Ticket check-in" : "Booking confirmed"}</div>
 
-        {error && <div className="mt-5 text-red-500">{error}</div>}
+        {error && <div className="mt-5 text-sm text-red-500">{error}</div>}
 
         {ticket && (
-          <div id={`ticket-${ticket.ticketId}`} className="mt-5 border border-[#262626] rounded-[18px] flex flex-col gap-3 w-full bg-[#111111] text-white overflow-hidden">
-            <div className="border-b border-[#262626] h-9 bg-[#e5e5e5] flex text-[#171717] px-3 text-[14px] items-center justify-between">
+          <div id={`ticket-${ticket.ticketId}`} className="mt-4 sm:mt-5 border border-[#262626] rounded-[18px] flex flex-col gap-3 w-full bg-[#111111] text-white overflow-hidden">
+            <div className="border-b border-[#262626] h-9 bg-[#e5e5e5] flex text-[#171717] px-3.5 text-xs sm:text-[14px] items-center justify-between">
               <div className="flex items-center gap-1.5 font-semibold">
                 <Tv className="w-3.5 h-3.5" />
                 Box Office
               </div>
-              <div className="tracking-wider text-[12px] font-medium">ADMIT {ticket.seat.length}</div>
+              <div className="tracking-wider text-[11px] sm:text-[12px] font-medium">ADMIT {ticket.seat.length}</div>
             </div>
 
-            <div className="p-5 flex flex-col gap-3">
+            <div className="p-4 sm:p-5 flex flex-col gap-3">
               <div className="flex flex-row gap-3 items-start">
-                {posterUrl && <Image src={posterUrl} alt={ticket.Title} width={112} height={168} className="h-36 w-24 shrink-0 rounded-lg object-cover" />}
+                {posterUrl && <Image src={posterUrl} alt={ticket.Title} width={112} height={168} className="h-32 w-22 sm:h-36 sm:w-24 shrink-0 rounded-lg object-cover" />}
                 <div className="min-w-0">
-                  <div className="text-[22px] leading-tight font-bold">{ticket.Title}</div>
-                  <div className="text-sm text-[#A1A1A1] mt-1">{formattedDate}</div>
+                  <div className="text-lg sm:text-[22px] leading-tight font-bold break-words">{ticket.Title}</div>
+                  <div className="text-xs sm:text-sm text-[#A1A1A1] mt-1">{formattedDate}</div>
                 </div>
               </div>
 
-              <div className="flex flex-row gap-8 text-[12px] text-[#A1A1A1] pt-2 border-t border-[#222222]">
+              <div className="flex flex-wrap gap-x-6 gap-y-3 sm:gap-x-8 text-[12px] text-[#A1A1A1] pt-2.5 border-t border-[#222222]">
                 <div className="flex flex-col gap-0.5">
                   <div>Showtime</div>
-                  <div className="font-semibold text-[18px] text-white">{ticket.time}</div>
+                  <div className="font-semibold text-base sm:text-[18px] text-white">{ticket.time}</div>
                 </div>
                 <div className="flex flex-col gap-0.5">
                   <div>Hall</div>
-                  <div className="font-semibold text-[18px] text-white">{ticket.movieHall}</div>
+                  <div className="font-semibold text-base sm:text-[18px] text-white">{ticket.movieHall}</div>
                 </div>
-                <div className="flex flex-col gap-1">
+                <div className="flex flex-col gap-1 min-w-0">
                   <div>Seats</div>
                   <div className="flex flex-wrap gap-1.5">
                     {ticket.seat.map((a) => (
-                      <span key={a} className="border border-[#404040] bg-[#1a1a1a] px-2 py-0.5 text-white rounded text-[13px] font-medium">
+                      <span key={a} className="border border-[#404040] bg-[#1a1a1a] px-2 py-0.5 text-white rounded text-xs sm:text-[13px] font-medium">
                         {a}
                       </span>
                     ))}
@@ -160,17 +160,17 @@ export function TicketView({ ticket, error }: { ticket: TicketBooking | null; er
 
               <div className="mt-1 pt-3 border-t border-[#222222] flex flex-col gap-0.5">
                 <div className="text-[12px] text-[#A1A1A1]">Ticket holder</div>
-                <div className="text-[16px] font-semibold text-white">{ticket.name}</div>
-                <div className="text-[14px] tracking-widest text-[#A1A1A1]">{ticket.phoneNumber.slice(0, 6).replace(/./g, "•").concat(ticket.phoneNumber.slice(6))}</div>
-                <div className="text-[15px] font-semibold text-white mt-1">
+                <div className="text-[15px] sm:text-[16px] font-semibold text-white break-words">{ticket.name}</div>
+                <div className="text-xs sm:text-[14px] tracking-widest text-[#A1A1A1]">{ticket.phoneNumber.slice(0, 6).replace(/./g, "•").concat(ticket.phoneNumber.slice(6))}</div>
+                <div className="text-sm sm:text-[15px] font-semibold text-white mt-1">
                   Total <span className="ml-2">₮ {ticket.total.toLocaleString()}</span>
                 </div>
-                <div className="text-[11px] text-[#737373] mt-1 tracking-wide">{ticket.ticketId || "SAMPLE_TICKET_PREVIEW1"}</div>
+                <div className="text-[11px] text-[#737373] mt-1 tracking-wide break-all">{ticket.ticketId || "SAMPLE_TICKET_PREVIEW1"}</div>
               </div>
 
               {!isStaffScan && (
                 <div className="flex flex-col justify-center items-center w-full pt-2">
-                  {origin && <QRCodeSVG className="flex justify-center items-center w-fit p-1.5 rounded bg-white" value={`${origin}/ticket/${ticket.ticketId}?qr=1`} />}
+                  {origin && <QRCodeSVG size={120} className="flex justify-center items-center w-fit p-1.5 rounded bg-white" value={`${origin}/ticket/${ticket.ticketId}?qr=1`} />}
                   <div className="text-[12px] font-semibold mt-1.5">Scan at the entrance</div>
                 </div>
               )}
@@ -200,7 +200,7 @@ export function TicketView({ ticket, error }: { ticket: TicketBooking | null; er
                 <label htmlFor="staff-pin" className="text-[12px] text-[#A1A1A1]">
                   Staff PIN
                 </label>
-                <div className="flex items-center gap-2.5">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
                   <input
                     id="staff-pin"
                     type="password"
@@ -235,16 +235,20 @@ export function TicketView({ ticket, error }: { ticket: TicketBooking | null; er
           <>
             <div className="text-[14px] font-semibold mt-4">Save your ticket before you leave.</div>
             <div className="text-[14px] text-[#A1A1A1] mt-1">Download it or take a screenshot with the QR code visible.</div>
-            <div className="flex gap-2 mt-4">
+            <div className="flex gap-2 mt-4 w-full">
               <button
                 type="button"
                 onClick={download}
                 disabled={downloading}
-                className="flex h-12 w-62 rounded-[7px] items-center justify-center bg-black dark:bg-white text-white dark:text-black disabled:opacity-60"
+                className="flex flex-1 h-12 rounded-[7px] items-center justify-center gap-1.5 text-sm font-medium bg-black dark:bg-white text-white dark:text-black disabled:opacity-60 cursor-pointer"
               >
-                <ArrowDown className="w-5" /> {downloading ? "Saving..." : "Download ticket"}
+                <ArrowDown className="w-4 h-4 sm:w-5 sm:h-5" /> {downloading ? "Saving..." : "Download ticket"}
               </button>
-              <button type="button" onClick={share} className="w-24 h-12 rounded-[7px] items-center justify-center border border-[border-input]">
+              <button
+                type="button"
+                onClick={share}
+                className="w-24 sm:w-28 h-12 rounded-[7px] flex items-center justify-center text-sm font-medium border border-neutral-300 dark:border-neutral-700 shrink-0 cursor-pointer"
+              >
                 {copied ? "Copied" : "Share"}
               </button>
             </div>
